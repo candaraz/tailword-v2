@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TAILWORD — Word Chain Game</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- HOW-TO -->
+    <section id="screen-howto" class="screen">
+      <div class="howto-card">
+        <h1 class="title">TAILWORD</h1>
+        <p class="tagline">Every word's tail becomes the next word's head. Keep the chain alive.</p>
+
+        <div class="panels">
+          <article class="panel">
+            <span class="panel-num">1</span>
+            <h3>THE RULE, IN ONE LINE</h3>
+            <p>Each word must start with the last letter of the word before it.
+              <span class="example">GARDEN → NIGHT → TIDE</span>
+              (GARDEN ends in N, NIGHT starts with N and ends in T, TIDE starts with T).
+              Three letters or more. Real words from the game's own list. No repeats inside a round.</p>
+          </article>
+          <article class="panel">
+            <span class="panel-num">2</span>
+            <h3>THE TWIST: GOLDEN TAIL</h3>
+            <p>One letter is golden each round. End a word on it for double points and +5 seconds.
+              End two golden words in a row and the second pays ×3; a third pays ×4.
+              <span class="example">GREEN ends in N: +50. NOMAD starts with that N and ends in the golden D: +100 and +5s.</span></p>
+          </article>
+          <article class="panel">
+            <span class="panel-num">3</span>
+            <h3>SCORE &amp; CLOCK</h3>
+            <p>10 points per letter, +2s back for every word, 60s start and the clock never goes above that.</p>
+          </article>
+          <article class="panel">
+            <span class="panel-num">4</span>
+            <h3>CONTROLS</h3>
+            <p>Type a word in the box, ENTER to play it, CLICK the ADD button works too, and what a wrong word does (the input shakes and names the broken rule).</p>
+          </article>
+        </div>
+
+        <p class="strip">ALSO ON THE TABLE — HINTS: 3 PER ROUND, −25 POINTS EACH · WORDS LEFT: THE GAME COUNTS YOUR EXITS · THIN ICE: AT 3 OR FEWER, PLAY SAFE</p>
+        <button id="start-button" class="start-button">START A CHAIN</button>
+      </div>
+    </section>
+
+    <!-- PLAY -->
+    <section id="screen-play" class="screen" hidden>
+      <header class="play-header">
+        <h1 class="play-title">TAILWORD</h1>
+        <div class="hud-stats">
+          <div class="hud-cell"><span class="hud-label">SCORE</span><span id="hud-score" class="hud-value">0</span></div>
+          <div class="hud-cell"><span class="hud-label">LINKS</span><span id="hud-links" class="hud-value">0</span></div>
+          <div class="hud-cell"><span class="hud-label">BEST WORD</span><span id="hud-best" class="hud-value">—</span></div>
+          <button id="sound-toggle" class="sound-toggle">SOUND ON</button>
+        </div>
+      </header>
+
+      <div class="timebar" id="timebar" role="progressbar" aria-valuemin="0" aria-valuemax="60" aria-valuenow="60">
+        <div id="timebar-fill" class="timebar-fill"></div>
+        <span id="timebar-label" class="timebar-label">60 SECONDS LEFT</span>
+      </div>
+
+      <div class="play-deck">
+        <div class="play-main">
+          <div class="word-stage">
+            <div class="stage-label">CURRENT WORD</div>
+            <div id="current-word" class="current-word" aria-live="polite"></div>
+            <div id="score-note" class="score-note" aria-live="assertive"></div>
+          </div>
+          <div class="play-row">
+            <div class="disc">
+              <div id="required-letter" class="disc-letter">G</div>
+              <div id="required-prompt" class="disc-prompt">NEXT WORD STARTS WITH G</div>
+            </div>
+            <div class="side-col">
+              <div id="words-left" class="words-left">WORDS LEFT STARTING WITH G: 0 · 0 END ON THE GOLDEN D</div>
+              <div id="word-field" class="word-field">
+                <form id="word-form" class="word-form">
+                  <input id="word-input" class="word-input" type="text" autocomplete="off"
+                    autocapitalize="characters" spellcheck="false" aria-label="Type your next word" />
+                  <button type="submit" id="add-button" class="add-button">ADD</button>
+                  <button type="button" id="hint-button" class="hint-button">HINT · 3 LEFT · −25 PTS</button>
+                </form>
+              </div>
+              <div id="feedback" class="feedback" aria-live="polite">TYPE A WORD STARTING WITH G.</div>
+            </div>
+          </div>
+        </div>
+        <aside class="golden-card" id="golden-card">
+          <div class="golden-head">GOLDEN TAIL</div>
+          <div id="golden-letter" class="golden-tile">D</div>
+          <p id="golden-payline" class="golden-payline">END YOUR WORD ON D — DOUBLE POINTS, +5 SECONDS</p>
+          <p id="golden-streak" class="golden-streak" hidden></p>
+        </aside>
+      </div>
+
+      <div class="chain-ribbon" id="chain-ribbon"></div>
+
+      <footer class="play-footer">
+        <div class="footer-cell">RULE: EACH WORD STARTS WITH THE LAST LETTER OF THE ONE BEFORE IT.</div>
+        <div class="footer-cell">GOLDEN: END A WORD ON THE GOLDEN LETTER FOR DOUBLE POINTS, +5s.</div>
+        <div class="footer-cell">CONTROLS: ENTER TO PLAY, CLICK ADD, HINT LIFELINE COSTS POINTS.</div>
+      </footer>
+    </section>
+
+    <!-- ROUND END -->
+    <section id="screen-end" class="screen" hidden>
+      <div class="end-card">
+        <h2 class="end-title">CHAIN CLOSED</h2>
+        <div id="end-score" class="end-score">0</div>
+        <div id="end-rank" class="end-rank">First Link</div>
+        <div class="end-stats">
+          <div class="end-stat"><span class="end-stat-label">LINKS</span><span id="end-links" class="end-stat-value">0</span></div>
+          <div class="end-stat"><span class="end-stat-label">LONGEST WORD</span><span id="end-longest" class="end-stat-value">—</span></div>
+          <div class="end-stat"><span class="end-stat-label">GOLDEN HITS</span><span id="end-golden" class="end-stat-value">0</span></div>
+          <div class="end-stat"><span class="end-stat-label">BEST GOLDEN STREAK</span><span id="end-streak" class="end-stat-value">NONE</span></div>
+        </div>
+        <ol id="end-chain" class="end-chain"></ol>
+        <button id="play-again" class="start-button">PLAY AGAIN</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

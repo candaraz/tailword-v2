@@ -1,0 +1,6 @@
+[
+  { "name": "1-play.jpg", "query": "?shot=play", "screen": "Play screen: a live chain mid-round with score, links, best word and the words-left line." },
+  { "name": "2-golden.jpg", "query": "?shot=golden", "screen": "Play screen at the peak of a golden streak, with the floating ×3 score note still visible." },
+  { "name": "3-howto.jpg", "query": "?shot=howto", "screen": "How-to screen with the four numbered rule panels and the start button." },
+  { "name": "4-end.jpg", "query": "?shot=end", "screen": "Round-end screen: final score, rank, stats and the whole chain." }
+]
